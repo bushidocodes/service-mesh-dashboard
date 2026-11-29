@@ -9,10 +9,12 @@ import { defineConfig, devices } from "@playwright/test";
  * not a dev proxy (see issue #211), so tests that need the mock talk to
  * :9000 directly too (see e2e/helpers/sds.ts).
  *
- * Note on test data: the mock SDS generates its service list randomly at
- * startup (json-mock/discovery-service/data.js), but it stays stable for the
- * life of the server process. Tests that need the expected service set fetch it
- * live from :9000 rather than hard-coding or importing a static fixture.
+ * Note on test data: the mock SDS builds its service list at startup
+ * (json-mock/discovery-service/data.js). This config sets MOCK_SEED so that
+ * list is the same on every e2e run. `pnpm start` without MOCK_SEED still uses
+ * Math.random. The list stays stable for the life of the server process.
+ * Tests that need the expected service set fetch it live from :9000 rather
+ * than hard-coding or importing a static fixture.
  */
 export default defineConfig({
   testDir: "./e2e/tests",
@@ -47,6 +49,11 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     stdout: "pipe",
-    stderr: "pipe"
+    stderr: "pipe",
+    // Only the mock generator reads this. Unset, `pnpm start` stays random.
+    env: {
+      ...process.env,
+      MOCK_SEED: process.env.MOCK_SEED || "1"
+    }
   }
 });
