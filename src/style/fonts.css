@@ -1,0 +1,48 @@
+/*
+ * Static webfont faces. These must not move into createGlobalStyle:
+ * styled-components rewrites its shared sheet when a metrics poll inserts a
+ * new dynamic rule, and reparsing these rules drops the loaded faces. The
+ * fallback font's line-height then jumps the header and table rows (#113).
+ */
+
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/metropolis/Metropolis-Regular.otf");
+}
+
+@font-face {
+  font-family: "Metropolis";
+  font-style: normal;
+  font-weight: 600;
+  src: url("./fonts/metropolis/Metropolis-SemiBold.otf");
+}
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/Rubik/Rubik-Regular.ttf");
+}
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 500;
+  src: url("./fonts/Rubik/Rubik-Medium.ttf");
+}
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 700;
+  src: url("./fonts/Rubik/Rubik-Bold.ttf");
+}
+
+@font-face {
+  font-family: "SourceCodePro";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/Source_Code_Pro/SourceCodePro-Regular.ttf");
+}
