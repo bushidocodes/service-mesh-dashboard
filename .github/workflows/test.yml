@@ -41,6 +41,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install production server dependencies
+        working-directory: docker-prod/server
+        run: pnpm install --frozen-lockfile
+
+      - name: Test production server
+        working-directory: docker-prod/server
+        run: pnpm test
+
       # KD-13: collect coverage and fail if line coverage is below 60%
       # (thresholds.lines in vite.config.js). Local `pnpm test` stays watch-mode
       # without coverage; use `pnpm test:coverage` for a local gate check.

@@ -114,7 +114,9 @@ export default defineConfig({
 
   build: {
     outDir: "build",
-    sourcemap: true
+    // The production image copies build/ as-is. Sourcemaps would ship the
+    // original source next to the bundle.
+    sourcemap: false
   },
 
   // Vitest configuration. Reuses every plugin/alias above (the styled-components
