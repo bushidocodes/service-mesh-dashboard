@@ -14,7 +14,8 @@
       "json-mock/**/*.{js,jsx,ts,tsx}",
       "playwright.config.ts",
       "vite.config.js",
-      "global.d.ts"
+      "global.d.ts",
+      "docker-prod/server/*.js"
     ]
   },
   "formatter": {
