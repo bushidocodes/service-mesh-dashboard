@@ -84,8 +84,10 @@ pnpm exec playwright install chromium   # one-time browser download
   else by `data-testid`s added at component usage sites (`service-card`,
   `instance-row`, `readout`, `line-chart`, `inspector-item`, …). styled-components
   v6 auto-forwards `data-*`, so these are one-line, snapshot-safe additions.
-- **Test data is random per server boot** (`json-mock/discovery-service/data.js`),
-  but stable for one run. Specs that need the service set fetch it live via
+- **Test data** comes from `json-mock/discovery-service/data.js`. `pnpm start`
+  leaves it random per boot. Playwright's `webServer` sets `MOCK_SEED`, so an
+  e2e run sees the same list every time, and that list stays stable for the
+  life of the server. Specs that need the service set fetch it live via
   `e2e/helpers/sds.ts` (`fetchServices`, `serviceSlug`, `pickByRuntime`) rather
   than hard-coding — `serviceSlug`/`computeStatus`/`slugify` there mirror
   `src/utils` and must stay in sync.

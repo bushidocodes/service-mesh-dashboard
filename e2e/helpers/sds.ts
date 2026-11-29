@@ -17,9 +17,11 @@ export interface MockService {
  * Fetches the live service list directly from the mock discovery service on
  * :9000 (the same absolute URL the app itself uses in dev via
  * getFabricServer() - see src/utils/head.ts and issue #211). The mock
- * generates this list randomly at startup but keeps it stable for the life
- * of the server process, so tests derive expectations from it at runtime
- * instead of from a static fixture (see PLAYWRIGHT_MIGRATION_PLAN §4.2).
+ * builds this list at startup. Playwright sets MOCK_SEED so e2e runs share
+ * one list; without that variable the list is random per boot. Either way it
+ * stays stable for the life of the server process, so tests derive
+ * expectations from it at runtime instead of from a static fixture (see
+ * PLAYWRIGHT_MIGRATION_PLAN §4.2).
  */
 export async function fetchServices(
   request: APIRequestContext

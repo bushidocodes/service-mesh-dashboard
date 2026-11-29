@@ -1,8 +1,38 @@
 // Minimal vanilla replacements for the few lodash helpers this mock used.
-const randomInt = (min, max) =>
-  Math.floor(Math.random() * (max - min + 1)) + min;
-const randomFloat = (min, max) => Math.random() * (max - min) + min;
-const sample = (arr) => arr[Math.floor(Math.random() * arr.length)];
+//
+// `pnpm start` keeps Math.random, so local mock data stays different every
+// boot. Playwright sets MOCK_SEED (see playwright.config.ts) and then this
+// file uses a seeded PRNG, so e2e runs see the same service list each time.
+function hashSeed(input) {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// mulberry32. Returns a float in [0, 1), same range as Math.random.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function random() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const mockSeed = process.env.MOCK_SEED;
+const random =
+  mockSeed != null && mockSeed !== ""
+    ? mulberry32(hashSeed(String(mockSeed)))
+    : Math.random;
+
+const randomInt = (min, max) => Math.floor(random() * (max - min + 1)) + min;
+const randomFloat = (min, max) => random() * (max - min) + min;
+const sample = (arr) => arr[Math.floor(random() * arr.length)];
 const round = (value, precision = 0) => {
   const factor = 10 ** precision;
   return Math.round(value * factor) / factor;
@@ -68,11 +98,11 @@ const generateRandomServiceName = () => {
   // shuffle the array and get n prefixes after the shuffle
   return (
     serviceNamePrefix
-      .sort(() => 0.5 - Math.random())
+      .sort(() => 0.5 - random())
       .slice(0, n)
       .join(" ") +
     " " +
-    serviceNamePostfix.sort(() => 0.5 - Math.random()).slice(0, 1)
+    serviceNamePostfix.sort(() => 0.5 - random()).slice(0, 1)
   );
 };
 
@@ -82,9 +112,9 @@ const generateRandomInstanceArray = () => {
   for (let i = 0; i < n; i++) {
     arr.push({
       name: Array.from({ length: 21 }, () =>
-        Math.floor(Math.random() * 36).toString(36)
+        Math.floor(random() * 36).toString(36)
       ).join(""),
-      start_time: Math.floor(Math.random() * Date.now())
+      start_time: Math.floor(random() * Date.now())
     });
   }
   return arr;
