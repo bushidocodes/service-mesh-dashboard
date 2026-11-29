@@ -1,6 +1,7 @@
-import { fireEvent, within } from "@testing-library/react";
+import { act, fireEvent, within } from "@testing-library/react";
 import createTestStore from "json/createTestStore";
 import * as state from "json/mockReduxState";
+import { setIsPollingFabric, setSelectedInstanceID } from "store/states/fabric";
 import * as instanceSlice from "store/states/instance";
 import { mountWithIntl } from "utils/i18nTesting";
 import SettingsGrid from "./index";
@@ -125,5 +126,133 @@ describe("SettingsGrid component", () => {
     expect(dialog).not.toHaveAttribute("open");
 
     clearMetrics.mockRestore();
+  });
+});
+
+describe("SettingsGrid polling sliders", () => {
+  const pinnedNow = Date.now;
+
+  function slider(container: HTMLElement, title: string) {
+    const input = container.querySelector(
+      `[aria-labelledby="interval-name-${title}"]`
+    );
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error(`missing slider for ${title}`);
+    }
+    return input;
+  }
+
+  function clearPollingTimers() {
+    if (window.refreshFabricIntervalID != null) {
+      clearInterval(window.refreshFabricIntervalID);
+      window.refreshFabricIntervalID = null;
+    }
+    if (window.refreshInstanceMetricsPollingInterval != null) {
+      clearInterval(window.refreshInstanceMetricsPollingInterval);
+      window.refreshInstanceMetricsPollingInterval = null;
+    }
+  }
+
+  afterEach(() => {
+    clearPollingTimers();
+    vi.useRealTimers();
+    Date.now = pinnedNow;
+  });
+
+  test("keeps a slider change when a metrics sample arrives before the debounce fires", () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"]
+    });
+    const store = createTestStore({
+      settings: {
+        fabricServer: "http://localhost:9000",
+        threadsFilter: "all",
+        locale: "en-US"
+      },
+      fabric: {
+        fabricPollingInterval: 5000,
+        isPollingFabric: true,
+        selectedInstanceID: "instance-1",
+        servicesPollingFailures: 0,
+        selectedServiceSlug: null,
+        services: {}
+      },
+      instance: {
+        instanceMetricsPollingInterval: 5000,
+        isPollingInstanceMetrics: true,
+        metricsPollingFailures: 0,
+        metrics: {},
+        threadsError: {}
+      }
+    });
+
+    const { container } = mountWithIntl(<SettingsGrid />, store);
+    const fabricSlider = slider(container, "Fabric Polling");
+    const instanceSlider = slider(container, "Instance Polling");
+
+    fireEvent.change(fabricSlider, { target: { value: "30" } });
+    fireEvent.change(instanceSlider, { target: { value: "45" } });
+
+    // The label tracks the drag immediately. Redux waits out the debounce.
+    expect(fabricSlider).toHaveValue("30");
+    expect(instanceSlider).toHaveValue("45");
+    expect(store.getState().fabric.fabricPollingInterval).toBe(5000);
+    expect(store.getState().instance.instanceMetricsPollingInterval).toBe(5000);
+
+    // A metrics poll re-renders this grid. That used to replace the debounced
+    // callback and cancel the pending interval update.
+    act(() => {
+      store.dispatch(instanceSlice.appendToMetrics({ "http/requests": 4 }));
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(store.getState().fabric.fabricPollingInterval).toBe(30000);
+    expect(store.getState().instance.instanceMetricsPollingInterval).toBe(
+      45000
+    );
+    expect(store.getState().fabric.isPollingFabric).toBe(true);
+    expect(store.getState().instance.isPollingInstanceMetrics).toBe(true);
+    expect(within(container).getByText(/30s/)).toBeInTheDocument();
+    expect(within(container).getByText(/45s/)).toBeInTheDocument();
+  });
+
+  test("does not resume polling when the interval changes while paused", () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"]
+    });
+    const store = createTestStore({
+      settings: {
+        fabricServer: "http://localhost:9000",
+        threadsFilter: "all",
+        locale: "en-US"
+      }
+    });
+    store.dispatch(setSelectedInstanceID("instance-1"));
+    store.dispatch(setIsPollingFabric(false));
+    store.dispatch(instanceSlice.setIsPollingInstanceMetrics(false));
+
+    const { container } = mountWithIntl(<SettingsGrid />, store);
+    fireEvent.change(slider(container, "Fabric Polling"), {
+      target: { value: "20" }
+    });
+    fireEvent.change(slider(container, "Instance Polling"), {
+      target: { value: "25" }
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(store.getState().fabric.fabricPollingInterval).toBe(20000);
+    expect(store.getState().instance.instanceMetricsPollingInterval).toBe(
+      25000
+    );
+    expect(store.getState().fabric.isPollingFabric).toBe(false);
+    expect(store.getState().instance.isPollingInstanceMetrics).toBe(false);
+    expect(window.refreshFabricIntervalID).toBeFalsy();
+    expect(window.refreshInstanceMetricsPollingInterval).toBeFalsy();
   });
 });

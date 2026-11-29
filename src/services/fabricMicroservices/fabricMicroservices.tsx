@@ -121,10 +121,10 @@ export function fetchFabricMicroservicesFailure(err: unknown): AppThunk {
   return (dispatch, getState) => {
     const servicesPollingFailures = getState().fabric.servicesPollingFailures;
     console.log("Failed: ", servicesPollingFailures);
-    // If there have already been four failures (0, 1, 2, 3, 4), this is the
-    // fifth failure, so notify the user and stop polling
+    // The notice says fetching stops after three attempts. The first two
+    // failures warn and increment; the third disables polling.
     let errorMsg;
-    if (servicesPollingFailures > 3) {
+    if (servicesPollingFailures >= 2) {
       errorMsg = (
         <FormattedMessage
           id="fabricMicroservices.disableFetchError"
@@ -157,10 +157,14 @@ export function fetchFabricMicroservicesFailure(err: unknown): AppThunk {
 export function changeFabricMicroservicesPollingInterval(
   interval: number
 ): AppThunk {
-  return (dispatch) => {
+  return (dispatch, getState) => {
+    const wasPolling = getState().fabric.isPollingFabric;
     dispatch(stopPollingFabricMicroservices());
     dispatch(setFabricPollingInterval(interval));
-    dispatch(startPollingFabricMicroservices());
+    // A paused interval change must not resume polling.
+    if (wasPolling) {
+      dispatch(startPollingFabricMicroservices());
+    }
   };
 }
 

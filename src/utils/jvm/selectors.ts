@@ -60,8 +60,17 @@ export const getRoutesTable = createSelector(
             ? `route/${routeVerb}/status/2XX`
             : `route${routePath}/${routeVerb}/status/2XX`;
 
-        const latency50Key = `route${routePath}/${routeVerb}/time.p50`;
-        const latency99Key = `route${routePath}/${routeVerb}/time.p99`;
+        // Finagle records the root route as `route/GET/...` (empty path), which
+        // the tree rewrites to "/". Requests and 2XX already special-case that;
+        // latency must too, or the lookup becomes `route//GET/time.p50`.
+        const latency50Key =
+          routePath === "/"
+            ? `route/${routeVerb}/time.p50`
+            : `route${routePath}/${routeVerb}/time.p50`;
+        const latency99Key =
+          routePath === "/"
+            ? `route/${routeVerb}/time.p99`
+            : `route${routePath}/${routeVerb}/time.p99`;
         const requests = getLatestAttribute(routesMetrics, requestsKey);
         const totalSuccesses = getLatestAttribute(routesMetrics, successesKey);
         const latency50 = getLatestAttribute(routesMetrics, latency50Key);

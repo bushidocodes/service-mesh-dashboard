@@ -68,8 +68,10 @@ export function fetchMetricsSuccess(
 export function fetchMetricsFailure(err: unknown): AppThunk {
   return (dispatch, getState) => {
     const metricsPollingFailures = getState().instance.metricsPollingFailures;
+    // The notice says fetching stops after three attempts. The first two
+    // failures warn and increment; the third disables polling.
     let errorMsg;
-    if (metricsPollingFailures >= 3) {
+    if (metricsPollingFailures >= 2) {
       errorMsg = (
         <FormattedMessage
           id="instanceMetricsUtils.disableFetchError"
@@ -159,9 +161,13 @@ export function stopPollingAndPurgeInstanceMetrics(): AppThunk {
 export function changeInstanceMetricsPollingInterval(
   interval: number
 ): AppThunk {
-  return (dispatch) => {
+  return (dispatch, getState) => {
+    const wasPolling = getState().instance.isPollingInstanceMetrics;
     dispatch(stopPollingInstanceMetrics());
     dispatch(setInstanceMetricsPollingInterval(interval));
-    dispatch(startPollingInstanceMetrics());
+    // A paused interval change must not resume polling.
+    if (wasPolling) {
+      dispatch(startPollingInstanceMetrics());
+    }
   };
 }

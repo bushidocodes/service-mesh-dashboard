@@ -3,7 +3,7 @@ import ConfirmationModal from "components/ConfirmationModal";
 import ErrorBoundary from "components/ErrorBoundary";
 import LayoutSection from "components/LayoutSection";
 import Readout from "components/Main/components/Readout";
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { useIntl } from "react-intl";
 import {
   changeFabricMicroservicesPollingInterval,
@@ -51,6 +51,23 @@ function SettingsGrid() {
     setIsClearCacheModalOpen(true);
   };
 
+  // PollingSettings debounces this and cancels the pending update whenever the
+  // function identity changes. An inline arrow is a new function every render,
+  // and this grid re-renders on each metrics sample, so the slider change was
+  // dropped before Redux stored it.
+  const changeFabricPollingInterval = useCallback(
+    (interval: number) => {
+      dispatch(changeFabricMicroservicesPollingInterval(interval));
+    },
+    [dispatch]
+  );
+  const changeInstancePollingInterval = useCallback(
+    (interval: number) => {
+      dispatch(changeInstanceMetricsPollingInterval(interval));
+    },
+    [dispatch]
+  );
+
   const button = (
     <Button
       clickAction={clearCacheClickAction}
@@ -88,9 +105,7 @@ function SettingsGrid() {
       <ErrorBoundary>
         {fabricServer && (
           <PollingSettings
-            changePollingInterval={(interval: number) =>
-              dispatch(changeFabricMicroservicesPollingInterval(interval))
-            }
+            changePollingInterval={changeFabricPollingInterval}
             stopPolling={() => dispatch(stopPollingFabricMicroservices())}
             startPolling={() => dispatch(startPollingFabricMicroservices())}
             interval={fabricPollingInterval}
@@ -104,9 +119,7 @@ function SettingsGrid() {
           />
         )}
         <PollingSettings
-          changePollingInterval={(interval: number) =>
-            dispatch(changeInstanceMetricsPollingInterval(interval))
-          }
+          changePollingInterval={changeInstancePollingInterval}
           stopPolling={() => dispatch(stopPollingInstanceMetrics())}
           startPolling={() => dispatch(startPollingInstanceMetrics())}
           interval={instanceMetricsPollingInterval}
