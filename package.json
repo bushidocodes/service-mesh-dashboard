@@ -62,7 +62,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "build-docker": "docker build -t deciphernow/gm-fabric-dashboard -f docker-prod/Dockerfile .",
+    "build-docker": "pnpm build && docker build -t deciphernow/gm-fabric-dashboard -f docker-prod/Dockerfile .",
     "build-storybook": "storybook build",
     "format": "biome format --write .",
     "lint": "biome check .",
