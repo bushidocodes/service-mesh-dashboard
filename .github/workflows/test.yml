@@ -6,10 +6,11 @@ on:
   pull_request:
     branches: [master]
 
-# Least-privilege GITHUB_TOKEN. Every job here only checks out the code and
-# runs checks that do not write back to the repo (tests/tsc/biome/e2e/storybook)
-# — so read-only contents is sufficient. Applied at the workflow level so all
-# jobs inherit it.
+# Least-privilege GITHUB_TOKEN. Jobs only check out the code and run checks
+# that do not write back to the repo, so contents: read is the default.
+# A workflow-level permissions block clears every permission it does not
+# list. The e2e job uploads a Playwright report, so it overrides this with
+# actions: write and repeats contents: read for checkout.
 permissions:
   contents: read
 
@@ -40,6 +41,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Install production server dependencies
+        working-directory: docker-prod/server
+        run: pnpm install --frozen-lockfile
+
+      - name: Test production server
+        working-directory: docker-prod/server
+        run: pnpm test
 
       # KD-13: collect coverage and fail if line coverage is below 60%
       # (thresholds.lines in vite.config.js). Local `pnpm test` stays watch-mode
@@ -123,9 +132,18 @@ jobs:
       - name: Production build
         run: pnpm build
 
+      # docker-prod serves this file. Fail the job if the entry has no script.
+      - name: Built index.html includes the app bundle
+        run: grep -q '<script' build/index.html
+
   e2e:
     name: E2E tests
     runs-on: ubuntu-latest
+    # upload-artifact needs actions: write. Job permissions replace the
+    # workflow set, so contents: read has to be repeated for checkout.
+    permissions:
+      contents: read
+      actions: write
 
     steps:
       - uses: actions/checkout@v7

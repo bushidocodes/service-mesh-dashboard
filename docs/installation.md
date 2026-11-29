@@ -97,6 +97,6 @@ pnpm build
 
 This builds the app with Vite into the `build` folder (see `vite.config.js` `outDir`). The bundle is minified and ready to serve as static assets.
 
-**Fabric server injection:** the built `index.html` keeps the `__FABRIC_SERVER__` placeholder on the `fabricServer` meta tag. Replace it with your SDS/Fabric base URL before or at serve time. The Docker production image does this for you: `pnpm run build-docker` builds via `docker-prod/Dockerfile`, and `docker-prod/server/app.js` substitutes `__FABRIC_SERVER__` from the `FABRIC_SERVER` environment variable on each HTML response.
+**Fabric server injection:** the built `index.html` keeps the `__FABRIC_SERVER__` placeholder on the `fabricServer` meta tag. Replace it with your SDS/Fabric base URL before or at serve time. The Docker production image does this for you: `pnpm run build-docker` runs `pnpm build`, then packages that `build/` directory with `docker-prod/Dockerfile`. `docker-prod/server/app.js` substitutes `__FABRIC_SERVER__` from the `FABRIC_SERVER` environment variable on each HTML response.
 
 There is no local `setPath.sh` / `__BASE_URL__` / `__BASE_RUNTIME__` rewrite tooling in this repo anymore. For product-specific deployment paths, use the externally hosted Grey Matter documentation.

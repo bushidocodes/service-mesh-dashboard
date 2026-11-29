@@ -1,11 +1,11 @@
-import express from "express";
-import morgan from "morgan";
-import { resolve, dirname } from "path";
-import { fileURLToPath } from "url";
 import compression from "compression";
+import express from "express";
 import { rateLimit } from "express-rate-limit";
-import { promisify } from "util";
 import { readFile as fsReadFile } from "fs";
+import morgan from "morgan";
+import { dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+import { promisify } from "util";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const readFile = promisify(fsReadFile);
@@ -13,7 +13,33 @@ const fabricServer =
   process.env.FABRIC_SERVER ||
   "https://edge.deciphernow.com/services/discovery-service/1.0/";
 
+// The meta tag is content="__FABRIC_SERVER__". Escape &, ", and < so the
+// value cannot break out of the attribute. A function replacer inserts the
+// text literally, so $&, $', and $$ in the value are not patterns.
+function escapeFabricServer(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
+}
+
+const escapedFabricServer = escapeFabricServer(fabricServer);
+
 const app = express();
+
+// Trust the ingress only. express-rate-limit 8 reports an error for
+// X-Forwarded-For when trust proxy is off, and with it off every client
+// shares the proxy's rate-limit bucket. A hop count of 1 uses the client
+// IP; `true` would let the client spoof it.
+app.set("trust proxy", 1);
+
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "no-referrer");
+  res.set("X-Frame-Options", "DENY");
+  res.set("Content-Security-Policy", "frame-ancestors 'none'");
+  next();
+});
 
 // Rate-limit all requests. Every route here (the static asset middleware and
 // the catch-all below) touches the file system, so an unbounded request rate
@@ -45,11 +71,18 @@ app.use(
 app.use(express.static(resolve(__dirname, "build"), { index: false }));
 
 // Always return the main index.html, so react-router render the route in the client
-app.get("*", (req, res) => {
+app.get("*", (_req, res) => {
   readFile(resolve(__dirname, "build", "index.html"), "utf8")
-    .then((data) => data.replace(/__FABRIC_SERVER__/g, fabricServer))
+    .then((data) =>
+      data.replace(/__FABRIC_SERVER__/g, () => escapedFabricServer)
+    )
     .then((data) => res.send(data))
-    .catch((err) => console.log(err));
+    .catch((err) => {
+      console.log(err);
+      if (!res.headersSent) {
+        res.sendStatus(500);
+      }
+    });
 });
 
 export default app;
