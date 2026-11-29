@@ -109,6 +109,34 @@ describe("Fabric Microservices Module ", () => {
       });
     });
   });
+
+  // Two versions of one name must stay distinct. The slug cache used to key
+  // only on the name, so the second version reused the first slug and the
+  // reduce dropped a row.
+  it("keeps two versions of the same service as separate rows", () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve([
+          { name: "api", version: "1.0" },
+          { name: "api", version: "2.0" }
+        ])
+    } as Response);
+    return fetchFabricMicroservices("server").then((result) => {
+      expect(Object.keys(result).sort()).toEqual(["api-v1-0", "api-v2-0"]);
+      expect(result["api-v1-0"]).toMatchObject({
+        name: "api",
+        version: "1.0",
+        slug: "api-v1-0"
+      });
+      expect(result["api-v2-0"]).toMatchObject({
+        name: "api",
+        version: "2.0",
+        slug: "api-v2-0"
+      });
+    });
+  });
+
   it("rejects without calling fetch when no fabricServer is given", () => {
     return expect(fetchFabricMicroservices("")).rejects.toMatch(
       "Invalid endpoint"

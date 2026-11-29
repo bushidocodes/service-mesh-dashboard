@@ -17,10 +17,7 @@ import {
 import { clearMetrics } from "store/states/instance";
 import type { Service } from "types";
 import { clearFabricIntervalIfNeeded, slugifyMicroservice } from "utils";
-import { memoize } from "utils/collections";
 import { getFabricServer } from "utils/head";
-
-const memoizedSlugifyMicroservice = memoize(slugifyMicroservice);
 
 /** Service from SDS plus the client-side slug used as the store index key. */
 export type ServiceWithSlug = Service & { slug: string };
@@ -62,7 +59,7 @@ export async function fetchFabricMicroservices(
     }
     withSlugs.push({
       ...service,
-      slug: memoizedSlugifyMicroservice(service.name, service.version)
+      slug: slugifyMicroservice(service.name, service.version)
     });
   }
   return withSlugs.reduce<Record<string, ServiceWithSlug>>(
