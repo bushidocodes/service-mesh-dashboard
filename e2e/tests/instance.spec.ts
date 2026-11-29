@@ -30,6 +30,15 @@ test.describe("Instance View (common)", () => {
     await instance.goto(serviceSlug(svc!), svc!.instances[0].name);
   });
 
+  test("direct load shows JSON dashboard tabs", async ({ page }) => {
+    // Summary, Routes, Threads, and Explorer are hardcoded. HTTP comes from
+    // the JVM dashboard JSON and must appear on a pasted URL or a refresh,
+    // not only after clicking through the fabric list.
+    await expect(instance.tab("HTTP")).toBeVisible();
+    await page.reload();
+    await expect(instance.tab("HTTP")).toBeVisible();
+  });
+
   test("summary view layout", async ({ page }) => {
     await expect(page.getByText("Vitals", { exact: true })).toBeVisible();
     await expect(page.getByText("Statistics", { exact: true })).toBeVisible();

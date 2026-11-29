@@ -1,6 +1,7 @@
 import { LazyLoader } from "components/LazyLoader";
 import { Loading } from "components/Loading";
 import { Suspense, useEffect } from "react";
+import { loadDashboardsFromJSON } from "services/dashboards";
 import { selectInstance } from "services/fabricMicroservices";
 import { useAppDispatch, useAppSelector } from "store/hooks";
 
@@ -25,8 +26,12 @@ const JVMRouter = LazyLoader({
 });
 
 /**
- * InstanceView is an intermediate router that is responsible for directing to the appropriate runtime-specific router
- * and optionally dispatching selectInstance if the instance isn't currently selected
+ * InstanceView directs to the runtime-specific router and selects the instance
+ * from the URL when it is not already selected.
+ *
+ * A refresh or pasted instance URL runs that selection before discovery has
+ * reported a runtime, so selectInstance cannot load dashboard JSON. Load it
+ * once `runtime` is known, even if the selected ids already match the URL.
  * @export
  * @param {Object} props - see propTypes
  * @returns JSX.Element
@@ -48,9 +53,13 @@ function InstanceView({ instanceID, runtime, serviceSlug }: InstanceViewProps) {
     ) {
       dispatch(selectInstance({ instanceID, serviceSlug }));
     }
+    if (runtime) {
+      dispatch(loadDashboardsFromJSON(runtime));
+    }
   }, [
     dispatch,
     instanceID,
+    runtime,
     serviceSlug,
     selectedInstanceID,
     selectedServiceSlug

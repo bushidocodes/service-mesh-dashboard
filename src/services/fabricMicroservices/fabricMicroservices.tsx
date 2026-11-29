@@ -227,10 +227,8 @@ export function selectInstance({
       dispatch(startPollingInstanceMetrics());
       // and then load dashboards
       const runtime = fabric?.services?.[serviceSlug]?.runtime ?? "";
-      // Note: If we don't know the runtime we ran this function before getting a
-      // response from the Fabric server so we don't know what type of runtime
-      // the microservice is. The current workaround is in componentDidUpdate in
-      // Main.
+      // On a cold load this runs before discovery returns, so runtime is
+      // empty. InstanceView loads dashboards once its runtime prop is set.
       if (runtime) {
         dispatch(loadDashboardsFromJSON(runtime));
       }
