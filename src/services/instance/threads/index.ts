@@ -1,6 +1,7 @@
 import type { AppThunk } from "store/appThunk";
 import { setThreadsError } from "store/states/instance";
 import {
+  clearThreads,
   fetchThreadsSuccess,
   type ThreadsApiPayload
 } from "store/states/threadsTable";
@@ -16,6 +17,11 @@ export function fetchAndStoreInstanceThreads(
 ): AppThunk<Promise<void>> {
   return async (dispatch) => {
     if (!endpoint) return;
+    // Drop the previous instance before the request. A slow or failed fetch
+    // must not keep rendering that instance, and the failure message is only
+    // shown when the table is already empty.
+    dispatch(clearThreads());
+    dispatch(setThreadsError({}));
     try {
       const json = await fetchInstanceThreads(endpoint);
       dispatch(fetchThreadsSuccess(json as ThreadsApiPayload));
