@@ -67,6 +67,22 @@ describe("Service View", () => {
     expect(screen.getByText("Name")).toBeInTheDocument();
   });
 
+  test("keeps the instance list when ascending is not valid JSON", () => {
+    const { container } = renderWithIntl(
+      <MemoryRouter initialEntries={["/?sortByAttribute=name&ascending=yes"]}>
+        <Routes>
+          <Route path="*" element={<ServiceView {...mockData} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const first = container.innerHTML.indexOf("serviceID1");
+    const second = container.innerHTML.indexOf("serviceID2");
+    const third = container.innerHTML.indexOf("serviceID3");
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(first).toBeLessThan(second);
+    expect(second).toBeLessThan(third);
+  });
+
   test("passes the correct props down to ThreadsTable", () => {
     renderWithIntl(RouterWrap);
     // type "Instance" -> the table renders the Instance column headers.

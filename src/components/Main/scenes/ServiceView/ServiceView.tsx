@@ -56,15 +56,14 @@ function ServiceView({
 
   const setSortByAttribute = (newSortByAttribute: string) => {
     if (sortByAttribute === newSortByAttribute) {
-      setUrlState({ ascending: !JSON.parse(ascending) });
+      setUrlState({ ascending: ascending === "false" });
     } else {
       setUrlState({ sortByAttribute: newSortByAttribute });
     }
   };
 
-  const sortOrder: ("asc" | "desc")[] = JSON.parse(ascending)
-    ? ["asc"]
-    : ["desc"];
+  const sortOrder: ("asc" | "desc")[] =
+    ascending !== "false" ? ["asc"] : ["desc"];
 
   return instances && instances.length ? (
     <div>

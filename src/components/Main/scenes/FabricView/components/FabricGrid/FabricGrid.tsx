@@ -56,10 +56,10 @@ function FabricGrid({ services = [], statusView = false }: FabricGridProps) {
 
   const setSortByAttribute = (nextSortByAttribute: string) => {
     if (urlState.sortByAttribute === nextSortByAttribute) {
-      // Use destructured `ascending` (defaults to "true") so JSON.parse gets a
-      // definite string under noUncheckedIndexedAccess.
+      // Query values are strings. Only the literal "false" is descending;
+      // JSON.parse throws on a hand-edited value such as "yes".
       setUrlState({
-        ascending: !JSON.parse(ascending)
+        ascending: ascending === "false"
       });
     } else {
       setUrlState({ sortByAttribute: nextSortByAttribute, ascending: true });
@@ -163,7 +163,7 @@ function FabricGrid({ services = [], statusView = false }: FabricGridProps) {
           groupByAttribute={groupByAttribute}
           sortByAttribute={sortByAttribute}
           services={filteredServices}
-          ascending={JSON.parse(ascending)}
+          ascending={ascending !== "false"}
         />
       </div>
     );

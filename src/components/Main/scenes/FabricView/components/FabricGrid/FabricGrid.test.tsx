@@ -191,6 +191,39 @@ describe("Fabric Grid Main View", () => {
     expect(second).toBeLessThan(third);
   });
 
+  test("keeps the fabric page when ascending is not valid JSON", () => {
+    // A hand-edited query such as ascending=yes used to throw inside
+    // JSON.parse, and the error boundary replaced the page. Anything other
+    // than the string "false" sorts ascending.
+    const { container } = mountWithIntl(
+      RouterWrap(["/?groupByAttribute=None&sortByAttribute=Name&ascending=yes"])
+    );
+    expect(container).toHaveTextContent("AAC Remote Information");
+    expect(container).toHaveTextContent("Entry Monitoring");
+    expect(container).toHaveTextContent(
+      "Grace Hopper Battleship Control Program"
+    );
+    const html = container.innerHTML;
+    const first = html.indexOf("AAC Remote Information");
+    const second = html.indexOf("Entry Monitoring");
+    const third = html.indexOf("Grace Hopper Battleship Control Program");
+    expect(first).toBeLessThan(second);
+    expect(second).toBeLessThan(third);
+  });
+
+  test("sorts names descending when ascending is the string false", () => {
+    const html = mountWithIntl(
+      RouterWrap([
+        "/?groupByAttribute=None&sortByAttribute=Name&ascending=false"
+      ])
+    ).container.innerHTML;
+    const first = html.indexOf("Grace Hopper Battleship Control Program");
+    const second = html.indexOf("Entry Monitoring");
+    const third = html.indexOf("AAC Remote Information");
+    expect(first).toBeLessThan(second);
+    expect(second).toBeLessThan(third);
+  });
+
   test("filters services based on searchQuery", () => {
     const { container } = mountWithIntl(RouterWrap(["/?searchQuery=Grace"]));
     expect(container).not.toHaveTextContent("AAC Remote Information");

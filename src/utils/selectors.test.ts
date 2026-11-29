@@ -2,7 +2,6 @@ import state from "../json/mockReduxState";
 
 import {
   getDashboards,
-  getFabricServer,
   getMetrics,
   getRoutesMetrics,
   getRoutesTree,
@@ -12,7 +11,8 @@ import {
   getSelectedServiceSlug,
   getServices,
   getStatusCount,
-  metricsKeySelectorGenerator
+  metricsKeySelectorGenerator,
+  selectFabricServer
 } from "./selectors";
 
 const simpleState = {
@@ -46,9 +46,9 @@ describe("getServices", () => {
   });
 });
 
-describe("getFabricServer", () => {
+describe("selectFabricServer", () => {
   test("takes a state object and returns state.settings.fabricServer", () => {
-    expect(getFabricServer(state)).toEqual(state.settings.fabricServer);
+    expect(selectFabricServer(state)).toEqual(state.settings.fabricServer);
   });
 });
 

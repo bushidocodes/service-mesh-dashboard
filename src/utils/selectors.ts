@@ -16,7 +16,7 @@ export const getDashboards = (state: { dashboards: object }) =>
 export const getServices = (state: { fabric: { services: object } }) =>
   state.fabric.services as Record<string, Service>;
 
-export const getFabricServer = (state: {
+export const selectFabricServer = (state: {
   settings: { fabricServer: string | null };
 }) => state.settings.fabricServer;
 export const getSelectedInstanceID = (state: {
@@ -46,7 +46,7 @@ export const getSelectedService = createSelector(
  * the currently selected service or null
  */
 export const getRuntime = createSelector(
-  [getFabricServer, getSelectedService],
+  [selectFabricServer, getSelectedService],
   (fabricServer, service) => {
     if (fabricServer) {
       return service ? service.runtime : null;

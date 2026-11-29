@@ -61,7 +61,7 @@ function ThreadsGrid() {
   const setSortByAttribute = (newSortByAttribute: string) => {
     if (newSortByAttribute === sortByAttribute) {
       setUrlState({
-        ascending: !JSON.parse(ascending)
+        ascending: ascending === "false"
       });
     } else {
       setUrlState({
