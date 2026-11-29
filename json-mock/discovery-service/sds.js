@@ -91,7 +91,7 @@ function incrementJVMMetrics(metricsObj) {
     successesESS;
 
   const requestsESSDot = Math.floor(Math.random() * 10) + 1;
-  const successesESSDot = Math.floor(Math.random() * requestsESS);
+  const successesESSDot = Math.floor(Math.random() * requestsESSDot);
   metricsObj["route/images/MicroserviceEssOverview.png/GET/requests"] +=
     requestsESSDot;
   metricsObj["https/requests"] += requestsESSDot;

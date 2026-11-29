@@ -91,7 +91,7 @@ Commit messages should consist of a type and a subject:
 Please use one of the following verbs as your type. Types should always be lowercase.
 
   - build: changes that affect the build system or external dependencies
-  - ci: changes to circleci configuration
+  - ci: changes to the GitHub Actions workflow (.github/workflows/test.yml)
   - chore: package manager configs, etc; no production code change
   - docs: changes to documentation
   - feat: a new feature

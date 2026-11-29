@@ -138,11 +138,7 @@ export default defineConfig({
       "src/**/__tests__/**/*.{js,jsx,ts,tsx}",
       "src/**/*.{spec,test}.{js,jsx,ts,tsx}"
     ],
-    exclude: [
-      "**/node_modules/**",
-      "**/.claude/worktrees/**",
-      "src/Storyshots.test.js"
-    ],
+    exclude: ["**/node_modules/**", "**/.claude/worktrees/**"],
     // Replicate the Jest moduleNameMapper that swapped @testing-library/react
     // for the StyleSheetManager-wrapping render (config/vitest/rtlWrapper.js).
     // Exact-match regex so the wrapper's own /dist/ subpath require is untouched.

@@ -41,7 +41,7 @@ function FunctionsGrid() {
   const setSortByAttribute = (newSortByAttribute: string) => {
     if (sortByAttribute === newSortByAttribute) {
       setUrlState({
-        ascending: !JSON.parse(ascending)
+        ascending: ascending === "false"
       });
     } else if (
       newSortByAttribute === "errorPercent" ||
