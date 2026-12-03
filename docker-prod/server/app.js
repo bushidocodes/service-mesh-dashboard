@@ -71,7 +71,7 @@ app.use(
 app.use(express.static(resolve(__dirname, "build"), { index: false }));
 
 // Always return the main index.html, so react-router render the route in the client
-app.get("*", (_req, res) => {
+app.get("/{*path}", (_req, res) => {
   readFile(resolve(__dirname, "build", "index.html"), "utf8")
     .then((data) =>
       data.replace(/__FABRIC_SERVER__/g, () => escapedFabricServer)
